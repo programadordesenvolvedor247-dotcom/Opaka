@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Localização Atual</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+.box {
+    background: #fff;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:active {
+    background: #0c5cd7;
+}
+
+#status {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #333;
+}
+
+a {
+    display: block;
+    margin-top: 10px;
+    color: #1a73e8;
+    text-decoration: none;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>📍 Localização atual</h2>
+    <button onclick="obterLocalizacao()">Obter localização</button>
+    <div id="status"></div>
+</div>
+
+<script>
+function obterLocalizacao() {
+    const status = document.getElementById("status");
+    status.innerHTML = "Obtendo localização...";
+
+    if (!navigator.geolocation) {
+        status.innerHTML = "Geolocalização não suportada.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(pos) {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+
+            status.innerHTML = `
+                Latitude: ${lat}<br>
+                Longitude: ${lon}<br>
+                <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank">
+                    Abrir no Google Maps
+                </a>
+            `;
+        },
+        function(err) {
+            let msg = "";
+            switch(err.code) {
+                case 1:
+                    msg = "Permissão negada.";
+                    break;
+                case 2:
+                    msg = "Localização indisponível.";
+                    break;
+                case 3:
+                    msg = "Tempo excedido. Tente novamente.";
+                    break;
+                default:
+                    msg = "Erro desconhecido.";
+            }
+            status.innerHTML = msg;
+        },
+        {
+            enableHighAccuracy: false,
+            timeout: 20000,
+            maximumAge: 0
+        }
+    );
+}
+</script>
+
+</body>
+</html>
